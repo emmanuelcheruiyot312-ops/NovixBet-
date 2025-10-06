@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Novix Premium Bookstore — HeartScript Collection</title>
+  <style>
+    :root{
+      --bg:#061426; --card:#0b1220; --muted:#9aa4b2; --accent:#ff6b6b;
+      --glass: rgba(255,255,255,0.03);
+    }
+    html,body{height:100%}
+    body{
+      margin:0; font-family:Inter, system-ui, -apple-system, "Segoe UI", Roboto, Arial;
+      background: linear-gradient(180deg,#061426 0%,#071829 100%);
+      color:#e6eef6; padding:18px;
+    }
+    .wrap{max-width:1100px;margin:0 auto}
+    header{display:flex;gap:14px;align-items:center;margin-bottom:14px}
+    .logo-wrap{width:72px;height:72px;border-radius:12px;background:linear-gradient(135deg,#2b3b55,#374f6a);display:flex;align-items:center;justify-content:center;overflow:hidden}
+    .logo-wrap img{width:100%;height:100%;object-fit:contain;display:block}
+    h1{margin:0;font-size:20px}
+    p.lead{margin:4px 0 0;color:var(--muted);font-size:14px}
+    .controls{display:flex;gap:10px;margin:14px 0;flex-wrap:wrap}
+    .search{flex:1;min-width:180px;padding:10px;border-radius:10px;border:1px solid #122337;background:#081226;color:#e6eef6}
+    .select{padding:10px;border-radius:10px;border:1px solid #122337;background:#081226;color:#e6eef6}
+    .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:12px}
+    .card{background:var(--card);padding:12px;border-radius:12px;box-shadow:0 6px 18px rgba(2,6,23,.5);display:flex;flex-direction:column}
+    .cover{height:160px;border-radius:10px;background-size:cover;background-position:center;margin-bottom:10px;flex-shrink:0}
+    .title{font-weight:700;margin:0 0 6px}
+    .subtitle{color:var(--muted);font-size:13px;margin-bottom:8px}
+    .desc{color:#cdd8e6;font-size:13px;margin-bottom:12px;line-height:1.25;flex:1}
+    .meta{font-size:13px;color:var(--muted);margin-bottom:10px}
+    .actions{display:flex;gap:8px}
+    .btn{display:inline-block;padding:8px 10px;border-radius:10px;background:var(--accent);color:white;text-decoration:none;font-weight:600;font-size:14px;border:none;cursor:pointer}
+    .btn.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted)}
+    footer{margin-top:18px;color:var(--muted);font-size:13px}
+    /* Modal */
+    .modal-backdrop{position:fixed;inset:0;background:rgba(0,0,0,0.6);display:none;align-items:center;justify-content:center;padding:16px;z-index:60}
+    .modal{max-width:540px;background:linear-gradient(180deg,rgba(255,255,255,0.02),rgba(0,0,0,0.12));border-radius:12px;padding:18px;border:1px solid rgba(255,255,255,0.03);box-shadow:0 12px 36px rgba(2,6,23,0.7)}
+    .modal h3{margin:0 0 6px}
+    .field{background:var(--glass);padding:10px;border-radius:8px;margin:8px 0;color:var(--muted);font-size:14px}
+    .small{font-size:13px;color:var(--muted)}
+    .copy{background:#152b3b;padding:8px;border-radius:8px;border:0;color:#e6eef6;font-weight:600;cursor:pointer}
+    .flex{display:flex;gap:8px;align-items:center}
+    .pill{background:rgba(255,255,255,0.03);padding:6px 10px;border-radius:999px;color:var(--muted);font-weight:600}
+    .topline{display:flex;justify-content:space-between;gap:10px;align-items:center;margin-bottom:8px}
+    @media(max-width:520px){.cover{height:120px}.logo-wrap{width:56px;height:56px}}
+    .center{display:flex;align-items:center;justify-content:center}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <!--
+         LOGO: replace the placeholder below with your actual logo.
+         Options:
+         1) Save your image file as "novix-logo.png" in the same folder as this HTML file -> the <img src="novix-logo.png"> will show it.
+         2) Or replace src with a base64 data URL (if you paste base64 directly).
+         Example: <img src="novix-logo.png" alt="Novix logo">
+      -->
+      <div class="logo-wrap" title="Novix logo">
+        <img id="siteLogo" src="novix-logo.png" alt="Novix Logo">
+      </div>
+
+      <div>
+        <h1>Novix Premium Bookstore</h1>
+        <p class="lead">100 original love & emotional mini-books. Prices $1.50–$4.99 • PDFs delivered via WhatsApp after payment.</p>
+      </div>
+    </header>
+
+    <div class="controls">
+      <input id="q" class="search" placeholder="Search titles, themes, or words (e.g., love, heartbreak)">
+      <select id="sort" class="select" title="Sort">
+        <option value="featured">Sort: Featured</option>
+        <option value="az">A → Z</option>
+        <option value="za">Z → A</option>
+        <option value="price-low">Price: Low → High</option>
+        <option value="price-high">Price: High → Low</option>
+      </select>
+      <div style="display:flex;gap:8px;align-items:center">
+        <div class="pill">USD prices ($)</div>
+        <button class="btn ghost" id="downloadAll">Download list (CSV)</button>
+      </div>
+    </div>
+
+    <main>
+      <section id="grid" class="grid" aria-live="polite"></section>
+    </main>
+
+    <footer>
+      <p>To buy: click <strong>Buy</strong>, follow M-PESA instructions (Paybill <strong>522522</strong>, Account: <strong>1319927386</strong>), then press <strong>I have paid — Confirm & Message on WhatsApp</strong> to open a prefilled chat to <strong>+254707219626</strong> with your transaction ref. KES amounts are approximate using conversion rate in the page.</p>
+      <p class="small">Contact: WhatsApp <strong>+254707219626</strong> • Email: <a href="mailto:emmanuelcheruiyot312@gmail.com" style="color:inherit">emmanuelcheruiyot312@gmail.com</a></p>
+    </footer>
+  </div>
+
+  <!-- Payment Modal -->
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-modal="true" aria-hidden="true">
+    <div class="modal" role="document" id="modal">
+      <div class="topline">
+        <div>
+          <h3 id="modalTitle">Buy — Title</h3>
+          <div class="small" id="modalSubtitle">Subtitle</div>
+        </div>
+        <div><button id="closeModal" class="copy">Close</button></div>
+      </div>
+
+      <div class="field">
+        <div style="display:flex;justify-content:space-between;align-items:center">
+          <div>
+            <div class="small">Price (USD)</div>
+            <div style="font-weight:800;font-size:18px">$ <span id="modalUSD">1.50</span></div>
+          </div>
+          <div>
+            <div class="small">Approx. KES</div>
+            <div style="font-weight:800;font-size:18px">KSH <span id="modalKES">225</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="field">
+        <div class="small">M-PESA Paybill</div>
+        <div style="display:flex;gap:8px;margin-top:6px;align-items:center">
+          <div style="font-weight:800">522522</div>
+          <button class="copy" id="copyPaybill">Copy</button>
+        </div>
+        <div class="small" style="margin-top:8px">Account number: <strong id="copyAccount">1319927386</strong></div>
+      </div>
+
+      <div class="field">
+        <div class="small">How to pay (Quick steps)</div>
+        <ol style="margin:8px 0 0 18px;color:var(--muted);font-size:14px">
+          <li>Go to M-PESA → Lipa Na M-PESA → Paybill</li>
+          <li>Enter Paybill: <strong>522522</strong></li>
+          <li>Account number: <strong>1319927386</strong></li>
+          <li>Amount: <strong>KSH <span id="modalKES2">225</span></strong> → Enter your name → Confirm</li>
+        </ol>
+      </div>
+
+      <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">
+        <button id="paidBtn" class="btn">I have paid — Confirm & Message on WhatsApp</button>
+        <button id="copyDetails" class="copy">Copy Payment Details</button>
+        <button id="previewBtn" class="btn ghost">Preview sample</button>
+      </div>
+
+      <div style="margin-top:10px" class="small">Press Confirm to open WhatsApp with a prefilled message; add the M-PESA transaction code and send. We'll verify and deliver the PDF to your number.</div>
+    </div>
+  </div>
+
+  <script>
+    /**********************************************
+     * Novix Premium Bookstore — Single-file page
+     * - 100 books auto-generated
+     * - USD prices ($1.50 - $4.99)
+     * - M-PESA instructions and WhatsApp confirmation
+     *
+     * LOGO: Add your logo file to the same folder and
+     * name it "novix-logo.png" so it appears automatically.
+     * Or replace the <img id="siteLogo"> src with a base64 data URL.
+     **********************************************/
+
+    // Config
+    const USD_MIN = 1.5;
+    const USD_MAX = 4.99;
+    const USD_TO_KES = 150; // conversion for display
+    const PAYBILL = '522522';
+    const PAY_ACCOUNT = '1319927386';
+    const WHATSAPP_SHORT = '254707219626';
+
+    // Titles
+    const starters = [
+      'Tears of the Moon','Letters I Never Sent','Echoes of Goodbye','Stolen Sunsets',
+      'Paper Hearts','Midnight Promises','When Silence Speaks','Between Two Silences',
+      'The Quiet That Remains','Night Whispers','Broken Lullabies','The Last Hug',
+      'Forgotten Name','The Empty Chair','Love in Small Pieces','Fragments of Us',
+      'After the Rain','The Unsaid Words','Faded Photographs','Soul Postcards',
+      'Wounds That Whisper','A Thousand Soft Nights','This Small, Quiet Love','Lost & Found Heart',
+      'A Letter to the Past','When We Were Less Afraid','Fragments of Morning','The Waiting Room',
+      'Dusty Kisses','Voice Notes to You','Shadowed Smiles','Notes from the Balcony',
+      'Half-Broken Promises','The Map of Absence','Quiet Confessions','The Unsent Song',
+      'Paper Boats and Promises','Where You Used To Sit','Moonlit Regrets','The Distance Between',
+      'Holding On to Nothing','The Light Behind Tears','Hollow Echoes','Strings of Goodbye',
+      'The Last Letter I Wrote','Nightmares of Sunrise','Crumbs of Memory','The Language of Leaving',
+      'A Room Full of Almosts','The Smallest Apology','When Roads End','The Quiet of Your Name',
+      'Ghosts of Sweetness','Breathing After You','A Notebook for the Lost','The Sound of Missing',
+      'The Invisible Thread','Two Cups, One Table','Lost Seasons','Pages We Never Read',
+      'Paper Wings','Letters for the Lonely','Soft Proofs of Love','The Place Between Dreams',
+      'A Pocket Full of Sorrys','The Silence I Brought Home','Love in the Margins','The Last Gift',
+      'Songs with No Chorus','Promise of Another Dawn','The Ocean I Could Not Cross','Little Fires',
+      'The Smell of Old Coffee','When You Forgot My Birthday','The Weight of Small Things',
+      'A Bridge of Broken Words','The Quiet Revolution','When I Learned to Breathe Again','Stories from the Balcony',
+      'Leaves from Her Window','The Sound of an Empty Hall','Holding Your Shadow','Whispers After Midnight',
+      'The Color of Unsaid','Stolen Letters','The Distance I Kept','Dust and Rosewater',
+      'The House of Maybe','The Archive of Small Hurts','A Jar of Midnights','Letters to a Stranger',
+      'The Soft Goodbye','The Map You Never Drew','Footprints on a Wet Floor','The Promise Drawer',
+      'The Last Page I Kept','Dandelion Wishes','The Hollow Between Us','A Quiet Thank You',
+      'Moonlight on Old Pages','The Minor Key of Love','Until the Last Light'
+    ];
+
+    // Build stable pseudo-random price
+    function randomPrice(i) {
+      const seed = (i * 9301 + 49297) % 233280;
+      const rnd = seed / 233280;
+      const p = USD_MIN + rnd * (USD_MAX - USD_MIN);
+      return Number(p.toFixed(2));
+    }
+
+    function generateBooks(n = 100) {
+      const books = [];
+      for (let i = 0; i < n; i++) {
+        const title = starters[i % starters.length] + (i >= starters.length ? ' — Vol ' + Math.ceil((i+1)/starters.length) : '');
+        const subtitle = ['Love & Regret','Letters & Short Stories','Poems & Micro-stories','Emotional Short Reads','HeartScript Series'][i % 5];
+        const desc = [
+          'Short emotional stories perfect for voiceovers and late-night readings.',
+          'A compact collection of love notes, regrets and hopeful mornings.',
+          'Micro-stories crafted to be read aloud — ideal for videos and reels.',
+          'Poetic pieces that capture the ache and the gentle healing afterward.',
+          'Tender writing about loss, growth and the small victories of love.'
+        ][i % 5];
+        books.push({
+          id: i+1,
+          title,
+          subtitle,
+          desc,
+          price: randomPrice(i+1),
+          cover: `https://picsum.photos/seed/novix${i+1}/800/600`
+        });
+      }
+      return books;
+    }
+
+    const books = generateBooks(100);
+    const grid = document.getElementById('grid');
+    const q = document.getElementById('q');
+    const sort = document.getElementById('sort');
+
+    function escapeHtml(text){
+      return String(text).replace(/[&<>"'\/]/g, function (s) {
+        return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','/':'&#x2F;'}[s];
+      });
+    }
+
+    function render(list = books) {
+      grid.innerHTML = '';
+      list.forEach(book => {
+        const card = document.createElement('article');
+        card.className = 'card';
+        card.innerHTML = `
+          <div class="cover" style="background-image:url(${book.cover});"></div>
+          <div class="title">${escapeHtml(book.title)}</div>
+          <div class="subtitle">${escapeHtml(book.subtitle)} • <strong>$${book.price.toFixed(2)}</strong></div>
+          <div class="desc">${escapeHtml(book.desc)}</div>
+          <div class="meta">Book ID: ${book.id}</div>
+          <div class="actions">
+            <button class="btn" data-id="${book.id}" onclick="openBuy(${book.id})">Buy</button>
+            <button class="btn ghost" onclick="preview(${book.id})">Preview</button>
+          </div>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    function applyFilters(){
+      const term = (q.value || '').trim().toLowerCase();
+      let filtered = books.filter(b => {
+        const hay = (b.title + ' ' + b.subtitle + ' ' + b.desc).toLowerCase();
+        return hay.includes(term);
+      });
+      switch(sort.value){
+        case 'az': filtered.sort((a,b)=>a.title.localeCompare(b.title)); break;
+        case 'za': filtered.sort((a,b)=>b.title.localeCompare(a.title)); break;
+        case 'price-low': filtered.sort((a,b)=>a.price - b.price); break;
+        case 'price-high': filtered.sort((a,b)=>b.price - a.price); break;
+        default: break;
+      }
+      render(filtered);
+    }
+
+    q.addEventListener('input', applyFilters);
+    sort.addEventListener('change', applyFilters);
+
+    // Modal
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalSubtitle = document.getElementById('modalSubtitle');
+    const modalUSD = document.getElementById('modalUSD');
+    const modalKES = document.getElementById('modalKES');
+    const modalKES2 = document.getElementById('modalKES2');
+    const copyPaybill = document.getElementById('copyPaybill');
+    const copyAccount = document.getElementById('copyAccount');
+    const paidBtn = document.getElementById('paidBtn');
+    const previewBtn = document.getElementById('previewBtn');
+    const copyDetails = document.getElementById('copyDetails');
+    const closeModal = document.getElementById('closeModal');
+
+    let currentBook = null;
+
+    function usdToKes(usd){ return Math.round(usd * USD_TO_KES); }
+
+    function openBuy(id){
+      const book = books.find(b=>b.id===id);
+      if(!book) return;
+      currentBook = book;
+      modalTitle.textContent = `Buy — ${book.title}`;
+      modalSubtitle.textContent = book.subtitle;
+      modalUSD.textContent = book.price.toFixed(2);
+      modalKES.textContent = usdToKes(book.price);
+      modalKES2.textContent = usdToKes(book.price);
+      copyAccount.textContent = PAY_ACCOUNT;
+      modalBackdrop.style.display = 'flex';
+      modalBackdrop.setAttribute('aria-hidden','false');
+      paidBtn.focus();
+    }
+
+    function closeBuy(){ modalBackdrop.style.display = 'none'; modalBackdrop.setAttribute('aria-hidden','true'); currentBook = null; }
+
+    closeModal.addEventListener('click', closeBuy);
+    modalBackdrop.addEventListener('click', function(e){ if(e.target === modalBackdrop) closeBuy(); });
+
+    copyPaybill.addEventListener('click', function(){ copyText(PAYBILL); alert('Paybill copied: ' + PAYBILL); });
+    copyDetails.addEventListener('click', function(){
+      if(!currentBook) return alert('No book selected.');
+      const txt = `Paybill: ${PAYBILL}\nAccount: ${PAY_ACCOUNT}\nAmount (KSH approx): ${usdToKes(currentBook.price)}\nAmount (USD): $${currentBook.price.toFixed(2)}\nBook: ${currentBook.title}`;
+      copyText(txt); alert('Payment details copied to clipboard.');
+    });
+
+    function copyText(t){ try{ navigator.clipboard.writeText(t); }catch(e){ const ta=document.createElement('textarea');ta.value=t;document.body.appendChild(ta);ta.select();document.execCommand('copy');ta.remove(); } }
+
+    paidBtn.addEventListener('click', function(){
+      if(!currentBook) return;
+      const msg = `Hi Novix, I have paid for the book "${currentBook.title}" ($${currentBook.price.toFixed(2)} ≈ KSH ${usdToKes(currentBook.price)}). Paybill ${PAYBILL}, Account ${PAY_ACCOUNT}. Transaction Ref: `;
+      const url = `https://wa.me/${WHATSAPP_SHORT}?text=${encodeURIComponent(msg)}`;
+      window.open(url, '_blank');
+    });
+
+    previewBtn.addEventListener('click', function(){ if(!currentBook) return alert('Preview: ' + currentBook.title + '\\n\\n' + currentBook.desc); alert(currentBook.title + '\\n\\n' + currentBook.desc); });
+
+    function preview(id){ const book = books.find(b=>b.id===id); if(!book) return; alert(book.title + '\\n\\n' + book.subtitle + '\\n\\n' + book.desc + '\\n\\nPrice: $' + book.price.toFixed(2)); }
+
+    // CSV download
+    document.getElementById('downloadAll').addEventListener('click', function(){
+      let csv = 'id,title,subtitle,price_usd,price_kes,cover,desc\\n';
+      books.forEach(b => {
+        csv += `${b.id},"${b.title.replace(/"/g,'""')}","${b.subtitle.replace(/"/g,'""')}",${b.price.toFixed(2)},${usdToKes(b.price)},${b.cover},"${b.desc.replace(/"/g,'""')}"\\n`;
+      });
+      const blob = new Blob([csv], {type: 'text/csv'}); const url = URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download='novix_books_list.csv'; a.click(); URL.revokeObjectURL(url);
+    });
+
+    // Init UI
+    render();
+
+    // Expose for inline onclicks
+    window.openBuy = openBuy;
+    window.preview = preview;
+
+    // Accessibility: close modal with Esc
+    window.addEventListener('keydown', function(e){ if(e.key === 'Escape' && modalBackdrop.style.display === 'flex') closeBuy(); });
+
+    /***** Logo quick help: *****
+      - If you have the Novix logo file, save it in the same folder as this HTML and name it:
+          novix-logo.png
+        The <img id="siteLogo"> will load it automatically.
+      - Or replace the image src with a Base64 data URI:
+          document.getElementById('siteLogo').src = 'data:image/png;base64,PASTE_BASE64_HERE';
+    ********************************/
+  </script>
+</body>
+</html>
